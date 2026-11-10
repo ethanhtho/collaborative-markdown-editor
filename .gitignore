@@ -10,6 +10,14 @@ node_modules/
 dist/
 build/
 coverage/
+test-results/
+playwright-report/
+
+# Local SQLite databases (DB_PATH default is ./data/docs.sqlite)
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
 .venv/
 __pycache__/
 .pytest_cache/
