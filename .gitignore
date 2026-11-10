@@ -1,0 +1,29 @@
+# Local credentials and environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies and generated output (trim once a stack is chosen)
+node_modules/
+dist/
+build/
+coverage/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Local tools, logs, and scratch
+.agents/
+.codex/
+.aws/
+.DS_Store
+Thumbs.db
+*.log
+tmp/
+
+# Keep raw agent transcripts local; retain directory guidance
+transcripts/*
+!transcripts/README.md
