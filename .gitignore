@@ -27,3 +27,8 @@ tmp/
 # Keep raw agent transcripts local; retain directory guidance
 transcripts/*
 !transcripts/README.md
+
+# Runtime data and test output
+data/
+test-results/
+playwright-report/

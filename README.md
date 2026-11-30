@@ -1,28 +1,64 @@
 # Collaborative Markdown Editor
 
-Final project for an agentic programming class: a Markdown editor intended to
-support multiple people working on the same document.
+Final project for an agentic programming class. Create a document, share its URL, and edit it
+with other people in real time, with a live Markdown preview.
 
-**Status:** Planning scaffold only. No application code or dependencies yet.
+Yjs, `y-websocket`, and `y-codemirror.next` provide the shared editing and reconnect. The
+project's own work is:
 
-## Project files
+- **Persistence** (`server/src/log.ts`, `server/src/persistence.ts`): an append-only log on
+  disk with checksummed records, torn-tail recovery, compaction, and a durable acknowledgment
+  sent to clients only after `fdatasync` returns. No database or storage library.
+- **A scripted acceptance check** (`tests/acceptance/edit-sequence.test.ts`): two headless
+  clients apply a fixed sequence of edits, one disconnects partway, the server is killed
+  mid-edit, and the final text must equal a string written by hand.
 
-- `SPEC.md`: proposed scope and acceptance criteria.
-- `DESIGN.md`: architecture decisions and open questions.
-- `NEXT_STEP.md`: immediate tasks.
-- `PROGRESS_REPORT.md`: dated progress and verification notes.
-- `EXAMPLE.md`: proposed demonstration scenario.
-- `WRITEUP.md`: final report template, including agent usage.
-- `SUBMISSION.md`: submission details and checklist.
-- `src/`: future application source.
-- `tests/`: future automated tests.
-- `reviews/`: review findings and their dispositions.
-- `transcripts/`: local agent transcripts (contents excluded from Git).
+`DESIGN.md` is the source of truth for architecture, on-disk format, and correctness criteria.
 
-## Development
+## Requirements
 
-The language, framework, collaboration protocol, and persistence model are TBD.
-Setup, run, formatting, and test commands will be added when a stack is chosen.
-Use a checkout in the Linux home directory when developing under WSL.
+- Node.js 22.2 or newer.
+- **A checkout on a native Linux filesystem** (for WSL: under `~`, not `/mnt/c`). On `/mnt/c`
+  the jsdom-based test cannot start, the suite is about ten times slower, and `fsync` gives no
+  clear durability guarantee (DESIGN.md 6.6). `DATA_DIR` has the same requirement.
 
-The proposed scope is provisional until checked against the final-project rubric.
+## Install and run
+
+```sh
+npm install
+
+# Development: Vite on http://localhost:5173, proxying /api and /ws to the server on :1234
+npm run dev
+
+# Demo / production: the Node server serves the built client, /api, and /ws on one origin
+npm run build
+npm start            # http://localhost:1234
+```
+
+Configuration is by environment variable (DESIGN.md 8): `PORT` (default `1234`), `DATA_DIR`
+(default `./data`), `COMPACT_THRESHOLD` (default `500`).
+
+## Test
+
+```sh
+npm run check        # the acceptance script: the gate for every change
+npm test             # unit + integration + acceptance (Vitest)
+npm run test:e2e     # Playwright, two browser contexts; builds the client first
+npm run typecheck
+```
+
+`npm run test:e2e` needs Playwright's Chromium once: `npx playwright install chromium`.
+
+No change is accepted if `npm run check` fails, loses an edit, or needs the sequence or the
+expected string changed to pass (DESIGN.md 10.3, 12).
+
+## Layout
+
+```
+shared/src/durable.ts   durable-ack message, covers(), trackDurability()
+server/src/             index, api, rooms, ids, log (author-owned), persistence (author-owned)
+client/src/             React app: pages, components, hooks/useCollabDoc, lib
+tests/                  unit, integration, acceptance (author-owned), e2e
+```
+
+Course paperwork: `PROGRESS_REPORT.md`, `WRITEUP.md`, `SUBMISSION.md`, `reviews/`, `transcripts/`.

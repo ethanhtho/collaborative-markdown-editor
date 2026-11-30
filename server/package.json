@@ -1,0 +1,13 @@
+{
+  "name": "server",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@y/websocket-server": "0.1.1",
+    "lib0": "0.2.120",
+    "nanoid": "6.0.2",
+    "tsx": "4.23.15",
+    "ws": "8.23.0",
+    "yjs": "13.6.33"
+  }
+}
