@@ -1,0 +1,19 @@
+# experiment: bug2-acceptance
+# code: 65773dfbe83d547c6c84d777604d5fe26354950b, patch: bug2-recovery-drops-record.patch
+# command: npm run check
+
+
+> check
+> vitest run tests/acceptance
+
+
+ RUN  v5.1.0 /tmp/tmp.H0t3EGdZx7
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  14:50:46
+   Duration  1.88s (tests 93%, transform 3%, import 3%)
+
+
+# exit code: 0

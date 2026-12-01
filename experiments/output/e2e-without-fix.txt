@@ -1,0 +1,46 @@
+# experiment: e2e-without-fix
+# code: 65773dfbe83d547c6c84d777604d5fe26354950b, patch: no-offline-listeners.patch
+# command: npx playwright test tests/e2e/editor.spec.ts:27 --reporter=list
+
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/editor.spec.ts:27:1 › two contexts edit one document, go offline, and converge (5.7s)
+
+
+  1) [chromium] › tests/e2e/editor.spec.ts:27:1 › two contexts edit one document, go offline, and converge 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByTestId('connection-status')
+    Expected: "offline"
+    Received: "connected · synced"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByTestId('connection-status') with timeout 5000ms
+      - waiting for getByTestId('connection-status')
+        14 × locator resolved to <span class="pill pill-synced" data-testid="connection-status" title="In sync with the server's memory. See the save indicator for what is on disk.">connected · synced</span>
+           - unexpected value "connected · synced"
+
+
+      50 |   // B goes offline. Both keep editing.
+      51 |   await contextB.setOffline(true)
+    > 52 |   await expect(connection(b)).toHaveText('offline')
+         |                               ^
+      53 |   await typeAtEnd(a, '\n\nonline edit by A')
+      54 |   await a.keyboard.press('ControlOrMeta+Home')
+      55 |   await typeAtEnd(b, '\n\noffline edit by B')
+        at /tmp/tmp.QoKPOsJZ2a/tests/e2e/editor.spec.ts:52:31
+
+    Error Context: test-results/editor-two-contexts-edit-o-b728f-ent-go-offline-and-converge-chromium/error-context.md
+
+  1 failed
+    [chromium] › tests/e2e/editor.spec.ts:27:1 › two contexts edit one document, go offline, and converge 
+
+# exit code: 1

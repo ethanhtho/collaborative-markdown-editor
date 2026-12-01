@@ -1,0 +1,87 @@
+# experiment: bug1-acceptance
+# code: 65773dfbe83d547c6c84d777604d5fe26354950b, patch: bug1-drop-edit.patch
+# command: npm run check
+
+
+> check
+> vitest run tests/acceptance
+
+
+ RUN  v5.1.0 /tmp/tmp.v6Hw9YVnOh
+
+ ❯ tests/acceptance/edit-sequence.test.ts (3 tests | 3 failed) 61051ms
+   ❯ acceptance: fixed edit sequence (3)
+     × run 1: disconnect only 372ms
+     × run 2: server killed mid-edit 666ms
+     × run 3: torn append mid-edit 60011ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/acceptance/edit-sequence.test.ts > acceptance: fixed edit sequence > run 1: disconnect only
+AssertionError: expected 'Title\nALPHA\nbeta\n' to be '# Title v2\nALPHA\nbeta\ndone\n' // Object.is equality
+
+- Expected
++ Received
+
+- # Title v2
++ Title
+  ALPHA
+- beta
+- done
++ beta
+
+
+ ❯ run tests/acceptance/edit-sequence.test.ts:105:43
+    103|   const fresh = await freshClient(port, docId)
+    104|   expect(fresh.text.toString()).toBe(EXPECTED)
+    105|   expect(readDocFromDisk(dataDir, docId)).toBe(EXPECTED)
+       |                                           ^
+    106| }
+    107|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/acceptance/edit-sequence.test.ts > acceptance: fixed edit sequence > run 2: server killed mid-edit
+AssertionError: expected '# Title v2\nALPHA\nbeta\n' to be '# Title v2\nALPHA\nbeta\ndone\n' // Object.is equality
+
+- Expected
++ Received
+
+  # Title v2
+  ALPHA
+- beta
+- done
++ beta
+
+
+ ❯ run tests/acceptance/edit-sequence.test.ts:105:43
+    103|   const fresh = await freshClient(port, docId)
+    104|   expect(fresh.text.toString()).toBe(EXPECTED)
+    105|   expect(readDocFromDisk(dataDir, docId)).toBe(EXPECTED)
+       |                                           ^
+    106| }
+    107|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/acceptance/edit-sequence.test.ts > acceptance: fixed edit sequence > run 3: torn append mid-edit
+Error: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/acceptance/edit-sequence.test.ts:113:3
+    111|   test('run 1: disconnect only', () => run('disconnect-only'))
+    112|   test('run 2: server killed mid-edit', () => run('server-killed'))
+    113|   test('run 3: torn append mid-edit', () => run('torn-append'))
+       |   ^
+    114| })
+    115|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  14:47:28
+   Duration  61.28s (tests 100%)
+
+
+# exit code: 1

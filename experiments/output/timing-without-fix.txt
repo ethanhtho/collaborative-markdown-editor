@@ -1,0 +1,18 @@
+# experiment: timing-without-fix
+# code: 65773dfbe83d547c6c84d777604d5fe26354950b, patch: no-offline-listeners.patch
+# command: npx playwright test -c experiments/playwright.config.ts --reporter=list
+
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 1 test using 1 worker
+
+B showed "offline" after 31.5 s
+  ✓  1 [chromium] › experiments/offline-timing.spec.ts:5:1 › time until B shows offline (30.8s)
+
+  1 passed (33.7s)
+
+# exit code: 0

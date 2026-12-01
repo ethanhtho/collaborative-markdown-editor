@@ -1,0 +1,133 @@
+# experiment: bug2-all-vitest
+# code: 65773dfbe83d547c6c84d777604d5fe26354950b, patch: bug2-recovery-drops-record.patch
+# command: npm test
+
+
+> test
+> vitest run
+
+
+ RUN  v5.1.0 /tmp/tmp.ojLuJIVosd
+
+ ❯ tests/unit/log.test.ts (16 tests | 3 failed) 141ms
+   ❯ torn tail (6)
+     × a cut at every byte offset of the last record truncates to the last good record 17ms
+     × a zero-filled tail is a torn append 20ms
+     × a final record with a bad CRC that reaches end of file is a torn append 17ms
+ ❯ tests/unit/persistence.test.ts (14 tests | 1 failed) 1168ms
+   ❯ load (6)
+     × a torn tail is truncated and the rest is loaded 76ms
+ ❯ tests/integration/crash.test.ts (8 tests | 1 failed) 6279ms
+   ❯ 4. crash and recovery (8)
+     × (c) torn append: truncated on load, acked edits kept, the client resends the rest 557ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/crash.test.ts > 4. crash and recovery > (c) torn append: truncated on load, acked edits kept, the client resends the rest
+AssertionError: expected 61 to be 92 // Object.is equality
+
+- Expected
++ Received
+
+- 92
++ 61
+
+ ❯ tests/integration/crash.test.ts:76:55
+     74|     server = await startServer({ dataDir, port: server.port })
+     75|     const witness = await freshClient(server.port, docId) // opening t…
+     76|     expect(fs.statSync(logPath(dataDir, docId)).size).toBe(goodSize)
+       |                                                       ^
+     77|     expect(witness.text.toString()).toBe('one\ntwo\nthree\n')
+     78|     expect(covers(Y.snapshot(witness.doc), acked)).toBe(true) // I3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/unit/log.test.ts > torn tail > a cut at every byte offset of the last record truncates to the last good record
+AssertionError: cut=1: expected [] to deeply equal [ 'first record' ]
+
+- Expected
++ Received
+
+- [
+-   "first record",
+- ]
++ []
+
+ ❯ tests/unit/log.test.ts:97:51
+     95|
+     96|       const scan = recoverLog(file)
+     97|       expect(strings(scan.records), `cut=${cut}`).toEqual(['first reco…
+       |                                                   ^
+     98|       expect(scan.torn, `cut=${cut}`).toBe(true)
+     99|       expect(fs.readFileSync(file), `cut=${cut}`).toEqual(first)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/unit/log.test.ts > torn tail > a zero-filled tail is a torn append
+AssertionError: expected [] to deeply equal [ 'first' ]
+
+- Expected
++ Received
+
+- [
+-   "first",
+- ]
++ []
+
+ ❯ tests/unit/log.test.ts:119:47
+    117|     const first = encodeRecord(text('first'))
+    118|     fs.writeFileSync(file, Buffer.concat([first, Buffer.alloc(40)]))
+    119|     expect(strings(recoverLog(file).records)).toEqual(['first'])
+       |                                               ^
+    120|     expect(fs.readFileSync(file)).toEqual(first)
+    121|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/unit/log.test.ts > torn tail > a final record with a bad CRC that reaches end of file is a torn append
+AssertionError: expected [] to deeply equal [ 'first' ]
+
+- Expected
++ Received
+
+- [
+-   "first",
+- ]
++ []
+
+ ❯ tests/unit/log.test.ts:127:47
+    125|     image[image.length - 1] ^= 0xff
+    126|     fs.writeFileSync(file, image)
+    127|     expect(strings(recoverLog(file).records)).toEqual(['first'])
+       |                                               ^
+    128|     expect(fs.statSync(file).size).toBe(encodeRecord(text('first')).le…
+    129|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/unit/persistence.test.ts > load > a torn tail is truncated and the rest is loaded
+AssertionError: expected '' to be 'good' // Object.is equality
+
+- Expected
++ Received
+
+- good
+
+ ❯ tests/unit/persistence.test.ts:149:35
+    147|     expect(logSize('log.0')).toBe(size + 11)
+    148|     const again = openRoom()
+    149|     expect(again.text.toString()).toBe('good')
+       |                                   ^
+    150|     expect(logSize('log.0')).toBe(size)
+    151|     again.unload()
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  3 failed | 8 passed (11)
+      Tests  5 failed | 72 passed (77)
+   Start at  14:50:50
+   Duration  6.71s (tests 82%, transform 7%, import 7%, environment 4%, worker 1%)
+
+
+# exit code: 1

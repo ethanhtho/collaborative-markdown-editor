@@ -1,0 +1,321 @@
+# experiment: bug1-all-vitest
+# code: 65773dfbe83d547c6c84d777604d5fe26354950b, patch: bug1-drop-edit.patch
+# command: npm test
+
+
+> test
+> vitest run
+
+
+ RUN  v5.1.0 /tmp/tmp.z0A0ykuC5B
+
+ ❯ tests/unit/persistence.test.ts (14 tests | 3 failed) 1260ms
+   ❯ load (6)
+     × replays the log to the right text 108ms
+   ❯ compaction (3)
+     × leaves identical text and a single log.<gen+1> 108ms
+     × runs on unload when the counter is over the threshold 190ms
+ ❯ tests/integration/sync.test.ts (14 tests | 4 failed) 2602ms
+   ❯ 2. concurrent edits (5)
+     × (b) same position: both markers present, each contiguous 136ms
+     × (d) concurrent replace: Y and Z present, X gone 136ms
+     × (e) randomized: 3 clients converge (I1) and match the update oracle (I2) 673ms
+   ❯ 3. disconnect (1)
+     × B misses edits and makes offline edits; both converge with both sets of markers 189ms
+ ❯ tests/acceptance/edit-sequence.test.ts (3 tests | 3 failed) 61227ms
+   ❯ acceptance: fixed edit sequence (3)
+     × run 1: disconnect only 574ms
+     × run 2: server killed mid-edit 633ms
+     × run 3: torn append mid-edit 60018ms
+ ❯ tests/integration/crash.test.ts (8 tests | 6 failed) 123961ms
+   ❯ 4. crash and recovery (8)
+     × (a) acked edits survive SIGTERM 502ms
+     × (b) acked edits survive SIGKILL 320ms
+     × (c) torn append: truncated on load, acked edits kept, the client resends the rest 60021ms
+     × (d) crash mid-compaction, before-rename 661ms
+     × (d) crash mid-compaction, after-rename 649ms
+     × (e) append failure is fail-stop: exit 1, FATAL line, no ack; the client resends after restart 60014ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/acceptance/edit-sequence.test.ts > acceptance: fixed edit sequence > run 1: disconnect only
+AssertionError: expected 'Title\nALPHA\nbeta\n' to be '# Title v2\nALPHA\nbeta\ndone\n' // Object.is equality
+
+- Expected
++ Received
+
+- # Title v2
++ Title
+  ALPHA
+- beta
+- done
++ beta
+
+
+ ❯ run tests/acceptance/edit-sequence.test.ts:105:43
+    103|   const fresh = await freshClient(port, docId)
+    104|   expect(fresh.text.toString()).toBe(EXPECTED)
+    105|   expect(readDocFromDisk(dataDir, docId)).toBe(EXPECTED)
+       |                                           ^
+    106| }
+    107|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
+
+ FAIL  tests/acceptance/edit-sequence.test.ts > acceptance: fixed edit sequence > run 2: server killed mid-edit
+AssertionError: expected '# Title v2\nALPHA\nbeta\n' to be '# Title v2\nALPHA\nbeta\ndone\n' // Object.is equality
+
+- Expected
++ Received
+
+  # Title v2
+  ALPHA
+- beta
+- done
++ beta
+
+
+ ❯ run tests/acceptance/edit-sequence.test.ts:105:43
+    103|   const fresh = await freshClient(port, docId)
+    104|   expect(fresh.text.toString()).toBe(EXPECTED)
+    105|   expect(readDocFromDisk(dataDir, docId)).toBe(EXPECTED)
+       |                                           ^
+    106| }
+    107|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
+
+ FAIL  tests/acceptance/edit-sequence.test.ts > acceptance: fixed edit sequence > run 3: torn append mid-edit
+Error: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/acceptance/edit-sequence.test.ts:113:3
+    111|   test('run 1: disconnect only', () => run('disconnect-only'))
+    112|   test('run 2: server killed mid-edit', () => run('server-killed'))
+    113|   test('run 3: torn append mid-edit', () => run('torn-append'))
+       |   ^
+    114| })
+    115|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
+
+ FAIL  tests/integration/crash.test.ts > 4. crash and recovery > (a) acked edits survive SIGTERM
+ FAIL  tests/integration/crash.test.ts > 4. crash and recovery > (b) acked edits survive SIGKILL
+AssertionError: expected 'two\n' to be 'two\nthree\n' // Object.is equality
+
+- Expected
++ Received
+
+- two
+- three
++ two
+
+
+ ❯ tests/integration/crash.test.ts:49:47
+     47|       const exit = await server.kill(signal)
+     48|       if (signal === 'SIGTERM') expect(exit.code).toBe(0)
+     49|       expect(readDocFromDisk(dataDir, docId)).toBe('two\nthree\n')
+       |                                               ^
+     50|
+     51|       server = await startServer({ dataDir, port: server.port })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯
+
+ FAIL  tests/integration/crash.test.ts > 4. crash and recovery > (c) torn append: truncated on load, acked edits kept, the client resends the rest
+Error: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/integration/crash.test.ts:58:3
+     56|   }
+     57|
+     58|   test('(c) torn append: truncated on load, acked edits kept, the clie…
+       |   ^
+     59|     const dataDir = tmpDataDir()
+     60|     let server = await startServer({ dataDir, env: { TEST_FAULT: 'torn…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯
+
+ FAIL  tests/integration/crash.test.ts > 4. crash and recovery > (d) crash mid-compaction, before-rename
+ FAIL  tests/integration/crash.test.ts > 4. crash and recovery > (d) crash mid-compaction, after-rename
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/integration/crash.test.ts:115:54
+    113|       server = await startServer({ dataDir, port: server.port, env })
+    114|       const witness = await freshClient(server.port, docId)
+    115|       expect(covers(Y.snapshot(witness.doc), acked)).toBe(true) // I3
+       |                                                      ^
+    116|       expect(witness.text.toString()).toBe('1\n2\n3\n4\n5\n6\n') // th…
+    117|       const current = stage === 'before-rename' ? 'log.0' : 'log.1'
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯
+
+ FAIL  tests/integration/crash.test.ts > 4. crash and recovery > (e) append failure is fail-stop: exit 1, FATAL line, no ack; the client resends after restart
+Error: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/integration/crash.test.ts:129:3
+    127|   }
+    128|
+    129|   test('(e) append failure is fail-stop: exit 1, FATAL line, no ack; t…
+       |   ^
+    130|     const dataDir = tmpDataDir()
+    131|     let server = await startServer({ dataDir, env: { TEST_FAULT: 'appe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯
+
+ FAIL  tests/integration/sync.test.ts > 2. concurrent edits > (b) same position: both markers present, each contiguous
+AssertionError: expected 'start [A-MARK]end' to be 'start [A-MARK][B-MARK]end' // Object.is equality
+
+Expected: "start [A-MARK][B-MARK]end"
+Received: "start [A-MARK]end"
+
+ ❯ expectServerHas tests/integration/sync.test.ts:57:50
+     55|   clients.push(fresh)
+     56|   expect(fresh.text.toString()).toBe(text)
+     57|   expect(readDocFromDisk(server.dataDir, docId)).toBe(text)
+       |                                                  ^
+     58| }
+     59|
+ ❯ tests/integration/sync.test.ts:107:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯
+
+ FAIL  tests/integration/sync.test.ts > 2. concurrent edits > (d) concurrent replace: Y and Z present, X gone
+AssertionError: expected 'Y' to be 'YZ' // Object.is equality
+
+Expected: "YZ"
+Received: "Y"
+
+ ❯ expectServerHas tests/integration/sync.test.ts:57:50
+     55|   clients.push(fresh)
+     56|   expect(fresh.text.toString()).toBe(text)
+     57|   expect(readDocFromDisk(server.dataDir, docId)).toBe(text)
+       |                                                  ^
+     58| }
+     59|
+ ❯ tests/integration/sync.test.ts:139:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯
+
+ FAIL  tests/integration/sync.test.ts > 2. concurrent edits > (e) randomized: 3 clients converge (I1) and match the update oracle (I2)
+AssertionError: expected '\n\n \njjhacjijace ahji gaai\ngidjhhb…' to be '\n\n \njjhacjijace ahji gaai\ngidjhhb…' // Object.is equality
+
+- Expected
++ Received
+
+@@ -9,11 +9,6 @@
+  jbgigacciejih ba
+  cfhghcegfjfbh  bfejg gfg
+  hbji ihcbbfd
+  fgdj jfgc
+  dcjcgb chcc
+- ffgged gddjcd hhf
+- cg
+- fdhfgdgef
+- icbfgdaihb 
+-  f
+- gcgjjb b ebdcbh
++ ffgged dg
+
+ ❯ expectServerHas tests/integration/sync.test.ts:57:50
+     55|   clients.push(fresh)
+     56|   expect(fresh.text.toString()).toBe(text)
+     57|   expect(readDocFromDisk(server.dataDir, docId)).toBe(text)
+       |                                                  ^
+     58| }
+     59|
+ ❯ tests/integration/sync.test.ts:187:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/16]⎯
+
+ FAIL  tests/integration/sync.test.ts > 3. disconnect > B misses edits and makes offline edits; both converge with both sets of markers
+AssertionError: expected 'para one [A1]\n\n[B1] para two\n[B2]\n' to be '[A2] para one [A1]\n\n[B1] para two\n…' // Object.is equality
+
+- Expected
++ Received
+
+- [A2] para one [A1]
++ para one [A1]
+
+  [B1] para two
+  [B2]
+
+
+ ❯ expectServerHas tests/integration/sync.test.ts:57:50
+     55|   clients.push(fresh)
+     56|   expect(fresh.text.toString()).toBe(text)
+     57|   expect(readDocFromDisk(server.dataDir, docId)).toBe(text)
+       |                                                  ^
+     58| }
+     59|
+ ❯ tests/integration/sync.test.ts:211:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/16]⎯
+
+ FAIL  tests/unit/persistence.test.ts > load > replays the log to the right text
+AssertionError: expected 'hHello world' to be 'Hello world' // Object.is equality
+
+Expected: "Hello world"
+Received: "hHello world"
+
+ ❯ tests/unit/persistence.test.ts:92:42
+     90|     room.unload()
+     91|
+     92|     expect(readDocFromDisk(dataDir, ID)).toBe('Hello world')
+       |                                          ^
+     93|     const again = openRoom()
+     94|     expect(again.text.toString()).toBe('Hello world')
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/16]⎯
+
+ FAIL  tests/unit/persistence.test.ts > compaction > leaves identical text and a single log.<gen+1>
+AssertionError: expected [ 'log.0' ] to deeply equal [ 'log.1' ]
+
+- Expected
++ Received
+
+  [
+-   "log.1",
++   "log.0",
+  ]
+
+ ❯ tests/unit/persistence.test.ts:179:35
+    177|
+    178|     // The sixth append pushed the counter over the threshold.
+    179|     expect(logFiles(dataDir, ID)).toEqual(['log.1'])
+       |                                   ^
+    180|     expect(room.store.recordCount).toBe(1)
+    181|     expect(readDocFromDisk(dataDir, ID)).toBe(expected)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/16]⎯
+
+ FAIL  tests/unit/persistence.test.ts > compaction > runs on unload when the counter is over the threshold
+AssertionError: expected 7 to be 8 // Object.is equality
+
+- Expected
++ Received
+
+- 8
++ 7
+
+ ❯ tests/unit/persistence.test.ts:199:36
+    197|
+    198|     const room = openRoom({ compactThreshold: 5 })
+    199|     expect(room.store.recordCount).toBe(8)
+       |                                    ^
+    200|     room.unload()
+    201|     expect(logFiles(dataDir, ID)).toEqual(['log.1'])
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯
+
+
+ Test Files  4 failed | 7 passed (11)
+      Tests  16 failed | 61 passed (77)
+   Start at  14:48:34
+   Duration  124.39s (tests 99%, transform 1%)
+
+
+# exit code: 1
