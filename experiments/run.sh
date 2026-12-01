@@ -29,8 +29,9 @@ run() {
       echo "# command: $*"
       echo
       "$@" 2>&1 | sed -E 's/\x1b\[[0-9;]*[A-Za-z]//g'
+      local status=${PIPESTATUS[0]}
       echo
-      echo "# exit code: ${PIPESTATUS[0]}"
+      echo "# exit code: $status"
     } > "$OUT/$name.txt"
   )
   rm -rf "$dir"
