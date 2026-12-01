@@ -33,7 +33,7 @@ function Editor({ docId }: { docId: string }) {
   const { ytext, provider, status, saved } = useCollabDoc(docId)
   return (
     <div className="editor-page">
-      <Toolbar docId={docId} status={status} saved={saved} />
+      <Toolbar docId={docId} ytext={ytext} status={status} saved={saved} />
       {ytext && provider && (
         <div className="panes">
           <EditorPane ytext={ytext} provider={provider} />

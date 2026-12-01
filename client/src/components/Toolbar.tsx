@@ -1,10 +1,28 @@
 import { useState } from 'react'
+import type * as Y from 'yjs'
 import type { ConnectionState } from '../hooks/useCollabDoc'
+import { downloadMarkdown, markdownFileName } from '../lib/download'
 import { ConnectionStatus } from './ConnectionStatus'
 import { SaveStatus } from './SaveStatus'
 
-export function Toolbar({ docId, status, saved }: { docId: string; status: ConnectionState; saved: boolean }) {
+export function Toolbar({
+  docId,
+  ytext,
+  status,
+  saved
+}: {
+  docId: string
+  ytext: Y.Text | undefined
+  status: ConnectionState
+  saved: boolean
+}) {
   const [copied, setCopied] = useState(false)
+
+  const download = () => {
+    if (!ytext) return
+    const text = ytext.toString()
+    downloadMarkdown(text, markdownFileName(text, docId))
+  }
 
   const copyLink = async () => {
     try {
@@ -25,6 +43,9 @@ export function Toolbar({ docId, status, saved }: { docId: string; status: Conne
         {docId}
       </code>
       <button onClick={copyLink}>{copied ? 'Copied' : 'Copy link'}</button>
+      <button onClick={download} disabled={!ytext} title="Save this document as a Markdown file">
+        Download .md
+      </button>
       <span className="spacer" />
       <ConnectionStatus status={status} />
       <SaveStatus saved={saved} />

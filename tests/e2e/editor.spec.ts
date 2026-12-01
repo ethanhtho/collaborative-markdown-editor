@@ -97,3 +97,15 @@ test('the preview does not execute markup from the document', async ({ page }) =
   expect(await page.getByTestId('preview').locator('img, script').count()).toBe(0)
   expect(dialogs).toBe(0)
 })
+
+test('Download .md saves the current text as a Markdown file named after the first heading', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'New document' }).click()
+  await expect(connection(page)).toHaveText('connected · synced')
+  await typeAtEnd(page, '# Demo notes\nfirst line\n')
+
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download .md' }).click()])
+  expect(download.suggestedFilename()).toBe('demo-notes.md')
+  const content = await (await download.createReadStream()).toArray()
+  expect(Buffer.concat(content).toString('utf8')).toBe('# Demo notes\nfirst line\n')
+})
