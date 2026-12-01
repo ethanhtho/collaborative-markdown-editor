@@ -46,6 +46,24 @@
 - Blockers and next step: confirm the acceptance sequence in `DESIGN.md` 10.3 (still
   marked draft), run the end-to-end suite, and complete `SUBMISSION.md` and the final slide deck.
 
+## 2026-12-01 — Power-loss tests with LazyFS
+
+- Changes:
+  - `scripts/setup-lazyfs.sh` builds LazyFS (pinned commit `3edad01`) into `.lazyfs/`.
+  - `tests/power-loss/`: the server runs on a LazyFS mount; a power cut is `SIGKILL` then
+    `lazyfs::clear-cache`. Tests: a control (unsynced data is dropped, synced data kept),
+    acked edits survive, a created document survives, and edits survive right after
+    compaction. Run with `npm run test:power-loss` (not part of `npm test`).
+  - `DESIGN.md` 1.3, 6.6 and 10.2 item 7 and the README updated.
+- Verification command and observed result: `npm run test:power-loss` — 4 passed.
+  `npm test` — 72 passed; `npm run check` — 3 passed; `npm run typecheck` clean.
+  In scratch copies, removing the `fdatasync` in `appendRecord` failed test (a); removing
+  the `fsync` of `meta.json` failed (a), (b) and (c); removing the `fsync` of the compaction
+  snapshot failed (c).
+- Agent assistance and human decisions: TODO (author to fill in).
+- Blockers and next step: directory `fsync`s are still untested (LazyFS passes metadata
+  through to the backing filesystem).
+
 ## Future entry template
 
 - Date and milestone:

@@ -49,6 +49,20 @@ npm run typecheck
 
 `npm run test:e2e` needs Playwright's Chromium once: `npx playwright install chromium`.
 
+### Power-loss tests (LazyFS)
+
+The crash tests only kill the server process, so the OS still writes its cached data afterwards.
+The power-loss tests run the server on [LazyFS](https://github.com/dsrhaslab/lazyfs), a FUSE
+filesystem that drops every byte not yet `fsync`ed when told to, which simulates a power cut.
+
+```sh
+sudo apt install g++ cmake libfuse3-dev fuse3   # once
+./scripts/setup-lazyfs.sh                        # once: builds a pinned LazyFS into .lazyfs/
+npm run test:power-loss
+```
+
+They need FUSE (`/dev/fuse`; available in WSL2), so `npm test` does not run them.
+
 No change is accepted if `npm run check` fails, loses an edit, or needs the sequence or the
 expected string changed to pass (DESIGN.md 10.3, 12).
 
@@ -58,7 +72,8 @@ expected string changed to pass (DESIGN.md 10.3, 12).
 shared/src/durable.ts   durable-ack message, covers(), trackDurability()
 server/src/             index, api, rooms, ids, log (author-owned), persistence (author-owned)
 client/src/             React app: pages, components, hooks/useCollabDoc, lib
-tests/                  unit, integration, acceptance (author-owned), e2e
+tests/                  unit, integration, acceptance (author-owned), e2e, power-loss (LazyFS)
+scripts/setup-lazyfs.sh builds LazyFS for the power-loss tests
 ```
 
 Course paperwork: `PROGRESS_REPORT.md`, `SUBMISSION.md`, `reviews/`, `transcripts/`.

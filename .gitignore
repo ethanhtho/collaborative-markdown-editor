@@ -23,6 +23,7 @@ __pycache__/
 Thumbs.db
 *.log
 tmp/
+.lazyfs/
 
 # Keep raw agent transcripts local; retain directory guidance
 transcripts/*

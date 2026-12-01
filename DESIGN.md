@@ -39,7 +39,7 @@ A web-based collaborative Markdown editor. A user creates a document, shares its
 - User presence: colored remote cursors and a list of connected users (Yjs awareness).
 - Offline editing across page reloads (IndexedDB persistence on the client via `y-indexeddb`).
 - Version history (named snapshots that can be viewed or restored).
-- Power-loss testing of the log (e.g., with a fault-injecting filesystem such as LazyFS). The core tests only cover process crashes (see 6.6).
+- Power-loss testing of the log (e.g., with a fault-injecting filesystem such as LazyFS). The core tests only cover process crashes (see 6.6). **Done:** `tests/power-loss/` (10.2 item 7).
 
 ---
 
@@ -301,7 +301,7 @@ The log grows with every keystroke, so compact it:
 | A complete record is corrupt (CRC mismatch, not at the tail) | The room refuses to open and the error is logged (6.3 step 4). No silent data loss. |
 | Clean shutdown (`SIGINT`/`SIGTERM`) | Close WebSockets, close log fds, exit. No extra flush is needed since every append is already synced. |
 
-**What the tests do and do not show.** `SIGKILL` kills the process but not the OS, so the page cache survives and data written with `writeSync` is visible on restart even without `fsync`. The kill tests therefore check the log format, torn-tail handling, compaction, and replay, but not the `fdatasync` calls themselves. Durability across power loss or an OS crash rests on the `fsync` argument above and is not tested in the core (see stretch goals).
+**What the tests do and do not show.** `SIGKILL` kills the process but not the OS, so the page cache survives and data written with `writeSync` is visible on restart even without `fsync`. The kill tests therefore check the log format, torn-tail handling, compaction, and replay, but not the `fdatasync` calls themselves. The power-loss tests (10.2 item 7) close that gap for file data: `DATA_DIR` is a LazyFS mount, which keeps written data in its own cache until `fsync`/`fdatasync`, and a power cut is `SIGKILL` followed by `lazyfs::clear-cache`, which drops everything unsynced. Removing the `fdatasync` in `appendRecord`, the `fsync` of `meta.json`, or the `fsync` of the compaction snapshot each makes a power-loss test fail. **Still untested:** LazyFS passes metadata operations (mkdir, directory entries, the compaction rename) straight to the backing filesystem, so the directory `fsync`s rest on the argument above. A real OS crash or power cut is not tested either.
 
 **Filesystem requirement.** `DATA_DIR` must be on a native Linux filesystem (e.g., ext4 in the WSL home directory), not on `/mnt/c`. Over WSL's Windows-drive mount, `fsync` is slow and its guarantees are unclear, which would make both the latency target (G2) and the durability argument unreliable.
 
@@ -439,6 +439,12 @@ Start the real server on a random port with a temp `DATA_DIR`. Clients are Node 
    - (g) *Corruption:* flip a byte inside a non-final record → the room is refused, `ERROR persistence: cannot open doc=…` is logged, and the file is byte-for-byte unchanged.
 5. *Unknown ID:* connecting to a never-created ID is rejected (I4).
 6. *Acks:* a client with nothing new is `saved` from the on-connect ack; after an insert, A is `unsaved changes` until the ack and then `saved`, and the disk holds the edit; a delete-only edit does the same; while offline, A's edits stay `unsaved changes`; acks also cover other clients' edits.
+7. *Power loss (LazyFS, `npm run test:power-loss`):* `DATA_DIR` is a LazyFS mount; a power cut is `SIGKILL` then `lazyfs::clear-cache`. Isolation as in item 4.
+   - Control: an unsynced write is gone after clear-cache; a synced one is kept.
+   - (a) Acked inserts and a delete survive a power cut, and I3 holds.
+   - (b) A created document survives a power cut (`201` is sent only after `meta.json` and `log.0` are synced): its metadata loads and it accepts edits.
+   - (c) With `COMPACT_THRESHOLD=5`, the sixth acked edit triggers compaction; a power cut right after it (no later append, which would sync the snapshot by accident) keeps all six edits.
+   These need FUSE and a built LazyFS (`scripts/setup-lazyfs.sh`), so `npm test` does not run them.
 
 **End-to-end (Playwright)**
 Two browser contexts on the same `/d/:id`: typing in one appears in the other; preview updates; toggling one context offline (`context.setOffline(true)`) and back converges; connection and save indicators reflect state.
