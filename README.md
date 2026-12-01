@@ -61,4 +61,4 @@ client/src/             React app: pages, components, hooks/useCollabDoc, lib
 tests/                  unit, integration, acceptance (author-owned), e2e
 ```
 
-Course paperwork: `PROGRESS_REPORT.md`, `WRITEUP.md`, `SUBMISSION.md`, `reviews/`, `transcripts/`.
+Course paperwork: `PROGRESS_REPORT.md`, `SUBMISSION.md`, `reviews/`, `transcripts/`.

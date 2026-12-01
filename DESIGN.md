@@ -1,6 +1,6 @@
 # DESIGN.md — Collaborative Markdown Editor
 
-**Author:** Ethan Ho (ehh623) · ethanhtho@gmail.com · https://github.com/sapyao
+**Author:** Ethan Ho (ehh623) · ethanhtho@gmail.com · https://github.com/ethanhtho
 
 This document is the source of truth for the project's architecture, behavior, and correctness criteria. Coding agents should implement against this document. If something here is ambiguous or seems wrong, **stop and flag it** rather than guessing. The author owns all design decisions; agents own implementation of individual components.
 
