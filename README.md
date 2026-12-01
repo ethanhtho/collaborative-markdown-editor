@@ -66,7 +66,7 @@ They need FUSE (`/dev/fuse`; available in WSL2), so `npm test` does not run them
 ### Experiments behind the slides
 
 ```sh
-bash experiments/run.sh    # about 3 minutes; needs port 4321 free
+bash experiments/run.sh    # about 6 minutes; needs port 4321 free
 ```
 
 Each run copies the committed code to a temp folder, applies at most one patch from

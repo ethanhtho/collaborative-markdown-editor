@@ -6,7 +6,7 @@
 # Each experiment copies HEAD into a fresh temp folder, applies at most one patch from
 # experiments/patches/, runs one test command, and saves its output to experiments/output/.
 # Your checkout is never modified. Needs Playwright's Chromium (npx playwright install chromium)
-# and port 4321 free. Takes about 3 minutes.
+# and port 4321 free. Takes about 6 minutes (the planted bugs make some tests wait out timeouts).
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
