@@ -1,0 +1,13 @@
+diff --git a/client/src/hooks/useCollabDoc.ts b/client/src/hooks/useCollabDoc.ts
+index c81438d..57e8211 100644
+--- a/client/src/hooks/useCollabDoc.ts
++++ b/client/src/hooks/useCollabDoc.ts
+@@ -49,8 +49,6 @@ export function useCollabDoc(docId: string): Partial<Collab> & { status: Connect
+     // y-websocket's 30 s silence timeout. Reconnecting runs the normal Yjs sync; nothing is replaced.
+     const goOffline = () => provider.disconnect()
+     const goOnline = () => provider.connect()
+-    window.addEventListener('offline', goOffline)
+-    window.addEventListener('online', goOnline)
+ 
+     setCollab({ ydoc, ytext: ydoc.getText('content'), provider })
+     return () => {

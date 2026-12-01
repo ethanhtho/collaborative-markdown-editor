@@ -1,0 +1,16 @@
+diff --git a/server/src/log.ts b/server/src/log.ts
+index 3315fce..4487b13 100644
+--- a/server/src/log.ts
++++ b/server/src/log.ts
+@@ -130,6 +130,11 @@ export function recoverLog(path: string): Scan {
+   const fd = fs.openSync(path, 'r+')
+   try {
+     const scan = scanBuffer(readWholeFile(fd))
++    if (scan.torn && scan.records.length > 0) {
++      // BUG 2: also drop the last good record before the torn one
++      const last = scan.records.pop()!
++      scan.goodEnd -= HEADER_SIZE + last.length
++    }
+     if (scan.torn) {
+       fs.ftruncateSync(fd, scan.goodEnd)
+       fs.fsyncSync(fd)

@@ -1,0 +1,17 @@
+diff --git a/server/src/rooms.ts b/server/src/rooms.ts
+index 0b102fe..60da04c 100644
+--- a/server/src/rooms.ts
++++ b/server/src/rooms.ts
+@@ -35,10 +35,11 @@ function fatalLog(line: string): void {
+  * Returns a function that removes the listener.
+  */
+ export function attachPersistence(docId: string, doc: Y.Doc, store: UpdateStore, deps: ListenerDeps): () => void {
++  let seen = 0
+   const onUpdate = (update: Uint8Array, origin: unknown) => {
+     if (origin === LOAD_ORIGIN) return
+     try {
+-      store.append(update)
++      if (++seen !== 3) store.append(update) // BUG 1: the 3rd edit is never written, but is still acked
+     } catch (err) {
+       deps.logError(`FATAL persistence: append failed doc=${docId}: ${errorText(err)}`)
+       deps.exit(1)

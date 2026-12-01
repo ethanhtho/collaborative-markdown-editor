@@ -57,11 +57,21 @@ filesystem that drops every byte not yet `fsync`ed when told to, which simulates
 
 ```sh
 sudo apt install g++ cmake libfuse3-dev fuse3   # once
-./scripts/setup-lazyfs.sh                        # once: builds a pinned LazyFS into .lazyfs/
+bash scripts/setup-lazyfs.sh                     # once: builds a pinned LazyFS into .lazyfs/
 npm run test:power-loss
 ```
 
 They need FUSE (`/dev/fuse`; available in WSL2), so `npm test` does not run them.
+
+### Experiments behind the slides
+
+```sh
+bash experiments/run.sh    # about 3 minutes; needs port 4321 free
+```
+
+Each run copies the committed code to a temp folder, applies at most one patch from
+`experiments/patches/` (remove the offline listeners, or plant bug 1 or bug 2), runs one test
+command, and saves the output to `experiments/output/`. Your checkout is not modified.
 
 No change is accepted if `npm run check` fails, loses an edit, or needs the sequence or the
 expected string changed to pass (DESIGN.md 10.3, 12).
