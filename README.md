@@ -70,7 +70,7 @@ bash experiments/run.sh    # about 6 minutes; needs port 4321 free
 ```
 
 Each run copies the committed code to a temp folder, applies at most one patch from
-`experiments/patches/` (remove the offline listeners, or plant bug 1 or bug 2), runs one test
+`experiments/patches/` (remove the offline listeners, or add bug 1 or bug 2), runs one test
 command, and saves the output to `experiments/output/`. Your checkout is not modified.
 
 No change is accepted if `npm run check` fails, loses an edit, or needs the sequence or the
