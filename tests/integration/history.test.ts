@@ -1,7 +1,8 @@
-// GET /api/docs/:id/history against the real server (DESIGN.md 4.2, 7.3).
+// GET /api/docs/:id/history and restore against the real server (DESIGN.md 4.2, 7.3).
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
+import { restoreText } from '../../client/src/lib/restore'
 import { readDocFromDisk } from '../../server/src/persistence'
-import { converged, createDocument, logFiles, makeClient, startServer, tmpDataDir, type Client, type Server } from '../helpers'
+import { converged, createDocument, freshClient, logFiles, makeClient, startServer, tmpDataDir, type Client, type Server } from '../helpers'
 
 interface HistoryView {
   generation: number
@@ -60,6 +61,32 @@ describe('history route', () => {
     a.text.insert(a.text.length, '!')
     await converged([a])
     expect(await history(docId)).toMatchObject({ records: full.records + 1, text: 'one two three!' })
+  })
+
+  test('a restore reaches every client and the disk as one new record', async () => {
+    const docId = await createDocument(server.port)
+    const a = makeClient(server.port, docId)
+    const b = makeClient(server.port, docId)
+    clients.push(a, b)
+    await converged([a, b])
+    a.text.insert(0, 'version one')
+    await converged([a, b])
+    const old = await history(docId)
+    b.text.insert(b.text.length, ', then version two')
+    await converged([a, b])
+    const before = await history(docId)
+
+    restoreText(a.text, old.text)
+    await converged([a, b])
+
+    expect(b.text.toString()).toBe('version one')
+    expect(readDocFromDisk(server.dataDir, docId)).toBe('version one')
+    const fresh = await freshClient(server.port, docId)
+    clients.push(fresh)
+    expect(fresh.text.toString()).toBe('version one')
+    expect(await history(docId)).toMatchObject({ records: before.records + 1, text: 'version one' })
+    // Nothing before the restore is lost.
+    expect((await history(docId, `?upTo=${before.records}`)).text).toBe('version one, then version two')
   })
 
   test('rejects bad requests', async () => {

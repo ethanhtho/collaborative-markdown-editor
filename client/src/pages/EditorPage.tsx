@@ -47,7 +47,11 @@ function Editor({ docId }: { docId: string }) {
         <div className="panes">
           <EditorPane ytext={ytext} provider={provider} />
           {/* History replaces the live preview; the editor stays live beside it. */}
-          {historyOpen ? <HistoryPane docId={docId} /> : <PreviewPane ytext={ytext} />}
+          {historyOpen ? (
+            <HistoryPane docId={docId} ytext={ytext} onRestored={() => setHistoryOpen(false)} />
+          ) : (
+            <PreviewPane ytext={ytext} />
+          )}
         </div>
       )}
     </div>

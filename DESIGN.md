@@ -337,7 +337,7 @@ App
 - Read-only: it uses `readLog`, which never truncates, and it never touches the open room. It is safe while the room is open because every persistence step is synchronous (6.2–6.5), so a request runs between appends and compactions, never during one.
 - It shows what is on the server's disk, so edits that are not acknowledged yet are not in it.
 - History starts at the last compaction: after compaction, record 1 is a snapshot of everything before it (6.5). Records carry no timestamps, so positions are record numbers, often one per keystroke.
-- Restoring an old version is not part of this view.
+- **Restore** (`client/src/lib/restore.ts`): "Restore this version" replaces the whole document with the text on screen, in one Yjs transaction (delete everything, insert the old text) after a confirmation. It is an ordinary edit: broadcast, appended as one record, acknowledged, and shown by the save status. Nothing before it is lost, so restoring a later record undoes it. No diffing (Section 12): other users' cursors jump, and text someone types during the restore merges into the result by Yjs rules. Only an earlier record that is on screen can be restored, not the latest one.
 
 ---
 

@@ -237,6 +237,17 @@ button[aria-pressed='true'] {
   white-space: nowrap;
 }
 
+.history-restore:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.history-restore:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 .history-note {
   flex-basis: 100%;
   margin: 0;

@@ -137,3 +137,50 @@ test('History steps through the saved log without changing the document', async 
   await expect(page.getByTestId('preview').locator('h1')).toHaveText('History')
   expect(await shownText(page)).toBe('# History\nfirst')
 })
+
+test('Restore replaces the document with an earlier version, for everyone and on disk', async ({ browser }) => {
+  const a = await (await browser.newContext()).newPage()
+  const b = await (await browser.newContext()).newPage()
+  await a.goto('/')
+  await a.getByRole('button', { name: 'New document' }).click()
+  await expect(connection(a)).toHaveText('connected · synced')
+  await b.goto(a.url())
+  await expect(connection(b)).toHaveText('connected · synced')
+
+  await typeAtEnd(a, 'first')
+  await expect(save(a)).toHaveText('saved')
+  // How many records hold "first".
+  await a.getByRole('button', { name: 'History', exact: true }).click()
+  const position = a.getByTestId('history-position')
+  await expect(position).toHaveText(/^Record (\d+) of \1$/)
+  const firstRecords = Number(/of (\d+)/.exec((await position.textContent()) ?? '')![1])
+  await a.getByRole('button', { name: 'Close history' }).click()
+
+  await typeAtEnd(a, ' second')
+  await expect(save(a)).toHaveText('saved')
+  await expect.poll(() => shownText(b)).toBe('first second')
+
+  await a.getByRole('button', { name: 'History', exact: true }).click()
+  const restoreButton = a.getByRole('button', { name: 'Restore this version' })
+  await expect(position).toHaveText(/^Record (\d+) of \1$/)
+  await expect(restoreButton).toBeDisabled() // the latest record is the current document
+  await a.getByRole('slider', { name: 'History position' }).focus()
+  await a.keyboard.press('Home')
+  for (let i = 0; i < firstRecords; i++) await a.keyboard.press('ArrowRight')
+  await expect(position).toHaveText(new RegExp(`^Record ${firstRecords} of \\d+$`))
+  await a.getByRole('button', { name: 'Source' }).click()
+  await expect(a.getByTestId('history-text')).toHaveText('first')
+
+  a.once('dialog', (dialog) => dialog.accept())
+  await restoreButton.click()
+
+  // History closes, and both windows show the restored version.
+  await expect(a.getByTestId('preview')).toHaveText('first')
+  await expect.poll(() => shownText(a)).toBe('first')
+  await expect.poll(() => shownText(b)).toBe('first')
+  await expect(save(a)).toHaveText('saved')
+  // It is on the server: a reload loads it from there.
+  await b.reload()
+  await expect(connection(b)).toHaveText('connected · synced')
+  await expect.poll(() => shownText(b)).toBe('first')
+})
