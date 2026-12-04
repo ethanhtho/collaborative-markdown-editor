@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { EditorPane } from '../components/EditorPane'
+import { HistoryPane } from '../components/HistoryPane'
 import { PreviewPane } from '../components/PreviewPane'
 import { Toolbar } from '../components/Toolbar'
 import { useCollabDoc } from '../hooks/useCollabDoc'
@@ -31,13 +32,22 @@ export function EditorPage({ docId }: { docId: string }) {
 /** Mounted only once the document is known to exist, so the WebSocket is never opened for a bad id. */
 function Editor({ docId }: { docId: string }) {
   const { ytext, provider, status, saved } = useCollabDoc(docId)
+  const [historyOpen, setHistoryOpen] = useState(false)
   return (
     <div className="editor-page">
-      <Toolbar docId={docId} ytext={ytext} status={status} saved={saved} />
+      <Toolbar
+        docId={docId}
+        ytext={ytext}
+        status={status}
+        saved={saved}
+        historyOpen={historyOpen}
+        onToggleHistory={() => setHistoryOpen((open) => !open)}
+      />
       {ytext && provider && (
         <div className="panes">
           <EditorPane ytext={ytext} provider={provider} />
-          <PreviewPane ytext={ytext} />
+          {/* History replaces the live preview; the editor stays live beside it. */}
+          {historyOpen ? <HistoryPane docId={docId} /> : <PreviewPane ytext={ytext} />}
         </div>
       )}
     </div>

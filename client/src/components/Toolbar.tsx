@@ -9,12 +9,16 @@ export function Toolbar({
   docId,
   ytext,
   status,
-  saved
+  saved,
+  historyOpen,
+  onToggleHistory
 }: {
   docId: string
   ytext: Y.Text | undefined
   status: ConnectionState
   saved: boolean
+  historyOpen: boolean
+  onToggleHistory: () => void
 }) {
   const [copied, setCopied] = useState(false)
 
@@ -45,6 +49,9 @@ export function Toolbar({
       <button onClick={copyLink}>{copied ? 'Copied' : 'Copy link'}</button>
       <button onClick={download} disabled={!ytext} title="Save this document as a Markdown file">
         Download .md
+      </button>
+      <button onClick={onToggleHistory} aria-pressed={historyOpen} title="Step through the saved log record by record">
+        {historyOpen ? 'Close history' : 'History'}
       </button>
       <span className="spacer" />
       <ConnectionStatus status={status} />

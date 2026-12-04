@@ -115,6 +115,7 @@ A web-based collaborative Markdown editor. A user creates a document, shares its
 | `GET /d/:docId` | Editor page for a document (client-side route). Must work on direct navigation, not only via client-side routing; see 8.1 for who serves it. |
 | `POST /api/docs` | Create a document. Returns `201 { "id": "<docId>" }`. |
 | `GET /api/docs/:docId` | Returns `200 { "id", "createdAt" }` if it exists, `404` otherwise. |
+| `GET /api/docs/:docId/history?upTo=N` | Read-only history (7.3). Returns `200 { "generation", "records", "upTo", "text" }`: the text after the first N records of the current log (all records if `upTo` is omitted; N is capped at `records`). `400` for an invalid ID or `upTo`, `404` if the document does not exist. |
 | `WS /ws/:docId` | Yjs sync + awareness + durable acks for the document. Server must reject unknown or invalid IDs. |
 
 ### 4.3 Creation flow
@@ -315,9 +316,10 @@ The log grows with every keystroke, so compact it:
 App
 ├── LandingPage            "New document" button → POST /api/docs → navigate
 ├── EditorPage (/d/:id)    loads doc metadata, owns Y.Doc + provider lifecycle
-│   ├── Toolbar            title/ID, Copy link button, ConnectionStatus, SaveStatus
+│   ├── Toolbar            title/ID, Copy link, Download .md, History toggle, ConnectionStatus, SaveStatus
 │   ├── EditorPane         CodeMirror bound to Y.Text "content"
 │   └── PreviewPane        sanitized rendered Markdown
+│       or HistoryPane     while History is open: read-only slider over the saved log (7.3)
 └── NotFoundPage
 ```
 
@@ -328,6 +330,14 @@ App
 
 - Render with `markdown-it` (`html: false`), then sanitize with `DOMPurify` before inserting. The document is shared with anyone holding the URL, so unsanitized HTML would be an XSS hole.
 - Must support at least: headings, bold/italic, lists, links, inline code, fenced code blocks, blockquotes, tables.
+
+### 7.3 History view (read-only)
+
+- The History button replaces the preview with a slider over the records of the document's current log. Position N shows the text after replaying the first N records into a fresh `Y.Doc` (`server/src/history.ts`, served by `GET /api/docs/:docId/history`). The editor stays live beside it.
+- Read-only: it uses `readLog`, which never truncates, and it never touches the open room. It is safe while the room is open because every persistence step is synchronous (6.2–6.5), so a request runs between appends and compactions, never during one.
+- It shows what is on the server's disk, so edits that are not acknowledged yet are not in it.
+- History starts at the last compaction: after compaction, record 1 is a snapshot of everything before it (6.5). Records carry no timestamps, so positions are record numbers, often one per keystroke.
+- Restoring an old version is not part of this view.
 
 ---
 

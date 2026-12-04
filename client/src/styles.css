@@ -208,6 +208,57 @@ a.primary {
   max-width: 100%;
 }
 
+button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.history-controls {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.6rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.history-controls input[type='range'] {
+  flex: 1 1 10rem;
+  accent-color: var(--accent);
+}
+
+.history-position {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.history-note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.history-source {
+  margin: 0;
+  padding: 1rem 1.5rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 0.9rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.history-empty {
+  margin: 0;
+  padding: 1rem 1.5rem;
+  color: var(--muted);
+  font-style: italic;
+}
+
 @media (max-width: 760px) {
   .panes {
     grid-template-columns: 1fr;

@@ -109,3 +109,31 @@ test('Download .md saves the current text as a Markdown file named after the fir
   const content = await (await download.createReadStream()).toArray()
   expect(Buffer.concat(content).toString('utf8')).toBe('# Demo notes\nfirst line\n')
 })
+
+test('History steps through the saved log without changing the document', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'New document' }).click()
+  await expect(connection(page)).toHaveText('connected · synced')
+  await typeAtEnd(page, '# History\nfirst')
+  await expect(save(page)).toHaveText('saved')
+
+  await page.getByRole('button', { name: 'History', exact: true }).click()
+  const position = page.getByTestId('history-position')
+  await expect(position).toHaveText(/^Record (\d+) of \1$/)
+  await expect(page.getByTestId('history-text').locator('h1')).toHaveText('History')
+
+  const slider = page.getByRole('slider', { name: 'History position' })
+  await slider.focus()
+  await page.keyboard.press('Home')
+  await expect(position).toHaveText(/^Record 0 of \d+$/)
+  await expect(page.getByTestId('history-empty')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Latest' }).click()
+  await page.getByRole('button', { name: 'Source' }).click()
+  await expect(position).toHaveText(/^Record (\d+) of \1$/)
+  await expect(page.getByTestId('history-text')).toHaveText(/^# History\s+first$/)
+
+  await page.getByRole('button', { name: 'Close history' }).click()
+  await expect(page.getByTestId('preview').locator('h1')).toHaveText('History')
+  expect(await shownText(page)).toBe('# History\nfirst')
+})

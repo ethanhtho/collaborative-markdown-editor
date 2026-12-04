@@ -23,6 +23,22 @@ export async function fetchDocument(id: string): Promise<DocMeta | null> {
   return (await res.json()) as DocMeta
 }
 
+/** GET /api/docs/:id/history (DESIGN.md 7.3). Same shape as server/src/history.ts. */
+export interface HistoryView {
+  generation: number
+  records: number
+  upTo: number
+  text: string
+}
+
+/** The document after the first `upTo` records of the server's log; all of them if omitted. */
+export async function fetchHistory(id: string, upTo?: number, signal?: AbortSignal): Promise<HistoryView> {
+  const query = upTo === undefined ? '' : `?upTo=${upTo}`
+  const res = await fetch(`${API_BASE}/api/docs/${id}/history${query}`, { signal })
+  if (!res.ok) throw new Error(`Could not load the history (HTTP ${res.status})`)
+  return (await res.json()) as HistoryView
+}
+
 export function wsBaseUrl(): string {
   const override: string | undefined = import.meta.env.VITE_WS_BASE
   if (override) return override
